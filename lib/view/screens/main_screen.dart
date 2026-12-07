@@ -70,11 +70,8 @@ class _MainScreenState extends State<MainScreen> {
           color: const Color(0xFF0D2159), // Exact Dark Navy Blue background from design
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Obx(() {
-          final unread = UnreadCounterController.to;
-
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildNavItem(
                 index: 0,
@@ -87,14 +84,14 @@ class _MainScreenState extends State<MainScreen> {
                 currentIndex: currentIndex,
                 icon: Icons.groups_rounded,
                 label: 'Visitors',
-                badgeCount: unread.visitorCount.value,
+                badgeCount: 0,
               ),
               _buildNavItem(
                 index: 2,
                 currentIndex: currentIndex,
                 icon: Icons.badge_rounded,
                 label: 'Get Pass',
-                badgeCount: unread.gatePassCount.value,
+                badgeCount: 0,
               ),
               _buildNavItem(
                 index: 3,
@@ -104,8 +101,7 @@ class _MainScreenState extends State<MainScreen> {
                 badgeCount: 0,
               ),
             ],
-          );
-        }),
+          ),
       );
 
       if (Platform.isAndroid) {

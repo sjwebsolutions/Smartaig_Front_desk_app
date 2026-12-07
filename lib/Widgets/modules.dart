@@ -32,6 +32,8 @@ class DashboardModulesWidget extends StatelessWidget {
       final callbackPending = dashData?.callbackRequests?.pending ?? 0;
       final studentLeavePending = dashData?.studentLeaves?.totalPendingCount ?? 0;
       final teacherLeavePending = dashData?.teacherLeaves?.totalPendingCount ?? 0;
+      final gatePassCount = dashData?.todayStats?.gatePassesCount ?? 0;
+      final visitorCount = dashData?.todayStats?.visitorsCount ?? 0;
 
       // Section 1: VISITOR & GATE PASS SERVICES
       final visitorModules = [
@@ -43,7 +45,7 @@ class DashboardModulesWidget extends StatelessWidget {
           iconBg: const Color(0xFFCCFBF1),
           iconColor: const Color(0xFF0D9488),
           screen: const GetPassScreen(showBackButton: true),
-          badgeCount: unread.gatePassCount.value,
+          badgeCount: gatePassCount,
           onClear: () => unread.clearGatePass(),
         ),
         DashboardModuleItem(
@@ -54,7 +56,7 @@ class DashboardModulesWidget extends StatelessWidget {
           iconBg: const Color(0xFFDBEAFE),
           iconColor: const Color(0xFF2563EB),
           screen: const VisitorsScreen(showBackButton: true),
-          badgeCount: unread.visitorCount.value,
+          badgeCount: visitorCount,
           onClear: () => unread.clearVisitor(),
         ),
         DashboardModuleItem(

@@ -264,12 +264,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     } else if (categoryType == 'student_leave') {
       final cur = prefs.getInt('unread_student_leave_count') ?? 0;
       await prefs.setInt('unread_student_leave_count', cur + 1);
-    } else if (categoryType == 'gate_pass') {
-      final cur = prefs.getInt('unread_gate_pass_count') ?? 0;
-      await prefs.setInt('unread_gate_pass_count', cur + 1);
-    } else if (categoryType == 'visitor') {
-      final cur = prefs.getInt('unread_visitor_count') ?? 0;
-      await prefs.setInt('unread_visitor_count', cur + 1);
     } else if (categoryType == 'callback') {
       final cur = prefs.getInt('unread_callback_count') ?? 0;
       await prefs.setInt('unread_callback_count', cur + 1);
@@ -347,6 +341,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         presentSound: true,
         presentBanner: true,
         presentList: true,
+        sound: 'default',
         interruptionLevel: InterruptionLevel.active,
       );
 
@@ -403,11 +398,23 @@ class NotificationService {
       }
       debugPrint('✅ [NotificationService] Firebase App Initialized.');
 
+      await _fcm.setAutoInitEnabled(true);
+
       // 2. Request Notification Permissions
       try {
         await _requestPermission();
       } catch (e) {
         debugPrint('⚠️ Error requesting notification permission: $e');
+      }
+
+      // 2b. Register for APNs token on iOS
+      if (Platform.isIOS) {
+        try {
+          final apnsToken = await _fcm.getAPNSToken();
+          debugPrint('🍎 [iOS APNs Token on init]: $apnsToken');
+        } catch (e) {
+          debugPrint('⚠️ Error fetching APNs token on init: $e');
+        }
       }
 
       // 3. Initialize Local Notifications for Foreground Display
@@ -441,90 +448,38 @@ class NotificationService {
       // 7. Handle Notification Click when App is opened from background/terminated state
       _setupNotificationInteractions();
 
-      // 8. Subscribe to all notification topics for Gate Pass, Visitors, Callbacks, Admission
-      try {
-        final topics = [
-          'all',
-          'front_desk',
-          'frontdesk',
-          'front_desk_app',
-          // Admission Topics
-          'admission',
-          'admissions',
-          'admission_enquiries',
-          'admission_enquiry',
-          'enquiry',
-          'enquiries',
-          // Gate Pass Topics
-          'gate_pass',
-          'gate_passes',
-          'gate_pass_requests',
-          'gate_pass_request',
-          'gatepass',
-          'gatepasses',
-          'gatepass_requests',
-          'gatepass_request',
-          'get_pass',
-          'get_passes',
-          'get_pass_requests',
-          'get_pass_request',
-          'getpass',
-          'getpass_requests',
-          'student_gate_pass',
-          'gate_pass_updates',
-          'gate_pass_alerts',
-          // Visitor Topics
-          'visitor',
-          'visitors',
-          'visitor_requests',
-          'visitor_request',
-          'visitor_entry',
-          'visitor_entries',
-          'visitor_logs',
-          'visitor_log',
-          'guests',
-          'guest',
-          'visitor_updates',
-          'visitor_alerts',
-          'visitor_checkin',
-          // Callback Topics
-          'callback',
-          'callbacks',
-          'callback_requests',
-          'callback_request',
-          'call_requests',
-          'call_request',
-          // Teacher Leave Topics
-          'teacher_leave',
-          'teacher_leaves',
-          'teacher_leave_requests',
-          'teacher_leave_request',
-          // Student Leave Topics
-          'student_leave',
-          'student_leaves',
-          'student_leave_requests',
-          'student_leave_request',
-          'leave_requests',
-          'leave_request',
-          'leaves',
-        ];
-        for (final topic in topics) {
-          await subscribeToTopic(topic);
-        }
-      } catch (e) {
-        debugPrint('⚠️ Error subscribing to FCM topics: $e');
-      }
-
-      // 9. Fetch and log FCM Token
+      // 8. Fetch and log FCM Token FIRST
       getDeviceToken().then((token) {
         if (token != null) {
           debugPrint('🔥 [FCM Device Token]: $token');
         }
       });
 
-      // 10. Listen for Token Refresh
+      // 9. Listen for Token Refresh
       _fcm.onTokenRefresh.listen((newToken) {
         debugPrint('🔄 [FCM Token Refreshed]: $newToken');
+      });
+
+      // 10. Subscribe to essential notification topics asynchronously
+      Future.microtask(() async {
+        try {
+          final essentialTopics = [
+            'all',
+            'front_desk',
+            'admission',
+            'gate_pass',
+            'visitor',
+            'callback',
+            'teacher_leave',
+            'student_leave',
+          ];
+          for (final topic in essentialTopics) {
+            await subscribeToTopic(topic);
+            await Future.delayed(const Duration(milliseconds: 100));
+          }
+        } catch (e) {
+          debugPrint('⚠️ Error subscribing to FCM topics: $e');
+        }
       });
     } catch (e, stack) {
       debugPrint('❌ Error initializing NotificationService: $e\n$stack');
@@ -566,6 +521,7 @@ class NotificationService {
       presentSound: true,
       presentBanner: true,
       presentList: true,
+      sound: 'default',
       interruptionLevel: InterruptionLevel.active,
     );
 
@@ -632,6 +588,7 @@ class NotificationService {
       presentSound: true,
       presentBanner: true,
       presentList: true,
+      sound: 'default',
       interruptionLevel: InterruptionLevel.active,
     );
 
@@ -698,6 +655,7 @@ class NotificationService {
       presentSound: true,
       presentBanner: true,
       presentList: true,
+      sound: 'default',
       interruptionLevel: InterruptionLevel.active,
     );
 
@@ -764,6 +722,7 @@ class NotificationService {
       presentSound: true,
       presentBanner: true,
       presentList: true,
+      sound: 'default',
       interruptionLevel: InterruptionLevel.active,
     );
 
@@ -830,6 +789,7 @@ class NotificationService {
       presentSound: true,
       presentBanner: true,
       presentList: true,
+      sound: 'default',
       interruptionLevel: InterruptionLevel.active,
     );
 
@@ -896,6 +856,7 @@ class NotificationService {
       presentSound: true,
       presentBanner: true,
       presentList: true,
+      sound: 'default',
       interruptionLevel: InterruptionLevel.active,
     );
 
@@ -994,10 +955,6 @@ class NotificationService {
         UnreadCounterController.to.incrementTeacherLeave();
       } else if (type == 'student_leave') {
         UnreadCounterController.to.incrementStudentLeave();
-      } else if (type == 'gate_pass') {
-        UnreadCounterController.to.incrementGatePass();
-      } else if (type == 'visitor') {
-        UnreadCounterController.to.incrementVisitor();
       } else if (type == 'callback') {
         UnreadCounterController.to.incrementCallback();
       }
@@ -1059,6 +1016,7 @@ class NotificationService {
       presentSound: true,
       presentBanner: true,
       presentList: true,
+      sound: 'default',
       interruptionLevel: InterruptionLevel.active,
     );
 
@@ -1210,12 +1168,10 @@ class NotificationService {
           try { Get.find<StudentLeaveController>().fetchStudentLeaves(isManualRefresh: true); } catch (_) {}
         }
       } else if (categoryType == 'gate_pass') {
-        UnreadCounterController.to.incrementGatePass();
         if (Get.isRegistered<GatePassController>()) {
           try { Get.find<GatePassController>().fetchGatePasses(isRefresh: true); } catch (_) {}
         }
       } else if (categoryType == 'visitor') {
-        UnreadCounterController.to.incrementVisitor();
         if (Get.isRegistered<VisitorController>()) {
           try { Get.find<VisitorController>().fetchVisitors(isRefresh: true); } catch (_) {}
         }
@@ -1332,6 +1288,7 @@ class NotificationService {
       presentSound: true,
       presentBanner: true,
       presentList: true,
+      sound: 'default',
       interruptionLevel: InterruptionLevel.active,
     );
 
@@ -1402,8 +1359,17 @@ class NotificationService {
       if (Firebase.apps.isEmpty) {
         await Firebase.initializeApp();
       }
+      if (Platform.isIOS) {
+        String? apnsToken = await _fcm.getAPNSToken();
+        if (apnsToken == null) {
+          debugPrint('⏳ [iOS] APNs token null, waiting for APNs registration...');
+          await Future.delayed(const Duration(seconds: 2));
+          apnsToken = await _fcm.getAPNSToken();
+        }
+        debugPrint('🍎 [iOS APNs Token]: $apnsToken');
+      }
       final token = await _fcm.getToken().timeout(
-        const Duration(seconds: 5),
+        const Duration(seconds: 10),
         onTimeout: () {
           debugPrint('⚠️ FCM getToken timed out.');
           return null;
