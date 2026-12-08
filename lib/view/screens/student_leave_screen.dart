@@ -336,30 +336,22 @@ class _StudentLeaveScreenState extends State<StudentLeaveScreen> {
       {
         'label': 'Pending',
         'key': 'pending',
-        'count': _controller.pendingCount,
         'color': const Color(0xFFD97706),
-        'bgColor': const Color(0xFFFFFBEB),
       },
       {
         'label': 'Approved',
         'key': 'approved',
-        'count': _controller.approvedCount,
         'color': const Color(0xFF059669),
-        'bgColor': const Color(0xFFECFDF5),
       },
       {
         'label': 'Rejected',
         'key': 'rejected',
-        'count': _controller.rejectedCount,
         'color': const Color(0xFFDC2626),
-        'bgColor': const Color(0xFFFEF2F2),
       },
       {
         'label': 'All',
         'key': 'all',
-        'count': _controller.totalCount,
         'color': const Color(0xFF2563EB),
-        'bgColor': const Color(0xFFEFF6FF),
       },
     ];
 
@@ -370,9 +362,7 @@ class _StudentLeaveScreenState extends State<StudentLeaveScreen> {
         children: filters.map((f) {
           final label = f['label'] as String;
           final key = f['key'] as String;
-          final count = f['count'] as int;
           final color = f['color'] as Color;
-          final bgColor = f['bgColor'] as Color;
           final isSelected = _controller.selectedStatusFilter.value == key;
 
           return Padding(
@@ -380,39 +370,21 @@ class _StudentLeaveScreenState extends State<StudentLeaveScreen> {
             child: ChoiceChip(
               showCheckmark: false,
               selected: isSelected,
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                      color: isSelected ? Colors.white : color,
-                    ),
+              label: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                child: Text(
+                  label,
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                    color: isSelected ? Colors.white : color,
                   ),
-                  const SizedBox(width: 5),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: isSelected ? Colors.white.withValues(alpha: 0.28) : bgColor,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '$count',
-                      style: GoogleFonts.poppins(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: isSelected ? Colors.white : color,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
               selectedColor: color,
               backgroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8), // Reduced radius as requested
+                borderRadius: BorderRadius.circular(8),
                 side: BorderSide(
                   color: isSelected ? color : color.withValues(alpha: 0.35),
                   width: 1.2,

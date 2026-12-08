@@ -374,21 +374,21 @@ class _CallBackScreenState extends State<CallBackScreen> {
                 label,
                 style: GoogleFonts.poppins(
                   fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? Colors.white : const Color(0xFF334155),
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                  color: isSelected ? Colors.white : color,
                 ),
               ),
               selectedColor: color,
               backgroundColor: Colors.white,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(8),
                 side: BorderSide(
-                  color: isSelected ? color : Colors.white,
-                  width: 1,
+                  color: isSelected ? color : color.withValues(alpha: 0.35),
+                  width: 1.2,
                 ),
               ),
               elevation: isSelected ? 2 : 0,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               onSelected: (_) => _controller.filterByStatus(id),
             ),
           );

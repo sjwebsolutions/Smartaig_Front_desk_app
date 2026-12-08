@@ -11,7 +11,7 @@ class CustomShimmer extends StatefulWidget {
     required this.child,
     this.baseColor = const Color(0xFFE2E8F0),
     this.highlightColor = const Color(0xFFFFFFFF),
-    this.duration = const Duration(milliseconds: 1200),
+    this.duration = const Duration(milliseconds: 1400),
   });
 
   @override
@@ -21,7 +21,6 @@ class CustomShimmer extends StatefulWidget {
 class _CustomShimmerState extends State<CustomShimmer>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _animation;
 
   @override
   void initState() {
@@ -30,11 +29,6 @@ class _CustomShimmerState extends State<CustomShimmer>
       vsync: this,
       duration: widget.duration,
     )..repeat();
-
-    _animation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOutSine,
-    );
   }
 
   @override
@@ -46,23 +40,23 @@ class _CustomShimmerState extends State<CustomShimmer>
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _animation,
+      animation: _controller,
       builder: (context, child) {
-        final value = _animation.value;
+        final value = _controller.value;
         return ShaderMask(
           blendMode: BlendMode.srcATop,
           shaderCallback: (bounds) {
             return LinearGradient(
-              begin: Alignment(-2.5 + (value * 5.0), -0.4),
-              end: Alignment(-1.0 + (value * 5.0), 0.4),
+              begin: Alignment(-2.0 + (value * 4.0), -0.2),
+              end: Alignment(1.0 + (value * 4.0), 0.2),
               colors: [
-                widget.baseColor.withValues(alpha: 0.35),
-                widget.baseColor.withValues(alpha: 0.60),
+                widget.baseColor.withValues(alpha: 0.40),
+                widget.baseColor.withValues(alpha: 0.70),
                 widget.highlightColor.withValues(alpha: 0.95),
-                widget.baseColor.withValues(alpha: 0.60),
-                widget.baseColor.withValues(alpha: 0.35),
+                widget.baseColor.withValues(alpha: 0.70),
+                widget.baseColor.withValues(alpha: 0.40),
               ],
-              stops: const [0.0, 0.3, 0.5, 0.7, 1.0],
+              stops: const [0.0, 0.35, 0.5, 0.65, 1.0],
             ).createShader(bounds);
           },
           child: widget.child,
@@ -78,6 +72,7 @@ class ShimmerBox extends StatelessWidget {
   final double height;
   final double borderRadius;
   final Color? color;
+  final BoxShape shape;
 
   const ShimmerBox({
     super.key,
@@ -85,6 +80,7 @@ class ShimmerBox extends StatelessWidget {
     required this.height,
     this.borderRadius = 10.0,
     this.color,
+    this.shape = BoxShape.rectangle,
   });
 
   @override
@@ -93,8 +89,11 @@ class ShimmerBox extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: color ?? const Color(0xFFE2E8F0),
-        borderRadius: BorderRadius.circular(borderRadius),
+        color: color ?? const Color(0xFFCBD5E1).withValues(alpha: 0.65),
+        shape: shape,
+        borderRadius: shape == BoxShape.rectangle
+            ? BorderRadius.circular(borderRadius)
+            : null,
       ),
     );
   }
@@ -112,13 +111,13 @@ class DashboardShimmerSkeleton extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. App Bar Header Skeleton
+            // 1. Header Bar Skeleton
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
-                ShimmerBox(width: 34, height: 34, borderRadius: 17),
-                ShimmerBox(width: 130, height: 20, borderRadius: 8),
-                ShimmerBox(width: 34, height: 34, borderRadius: 17),
+              children: [
+                const ShimmerBox(width: 36, height: 36, borderRadius: 18),
+                const ShimmerBox(width: 140, height: 20, borderRadius: 8),
+                const ShimmerBox(width: 36, height: 36, borderRadius: 18),
               ],
             ),
             const SizedBox(height: 14),
@@ -127,29 +126,33 @@ class DashboardShimmerSkeleton extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: Colors.white.withValues(alpha: 0.90),
                 borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.6),
+                  width: 1.2,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.03),
-                    blurRadius: 10,
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
                 ],
               ),
               child: Row(
                 children: [
-                  const ShimmerBox(width: 78, height: 78, borderRadius: 14),
+                  const ShimmerBox(width: 76, height: 76, borderRadius: 16),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: const [
-                        ShimmerBox(width: 150, height: 16, borderRadius: 6),
+                        ShimmerBox(width: 160, height: 16, borderRadius: 6),
                         SizedBox(height: 8),
-                        ShimmerBox(width: 90, height: 12, borderRadius: 5),
-                        SizedBox(height: 6),
-                        ShimmerBox(width: 120, height: 11, borderRadius: 4),
+                        ShimmerBox(width: 95, height: 12, borderRadius: 5),
+                        SizedBox(height: 8),
+                        ShimmerBox(width: 130, height: 11, borderRadius: 4),
                       ],
                     ),
                   ),
@@ -158,26 +161,30 @@ class DashboardShimmerSkeleton extends StatelessWidget {
             ),
             const SizedBox(height: 14),
 
-            // 3. Stats Grid Skeleton (2 Cards)
+            // 3. Stats Summary Cards Skeleton (2 Columns)
             Row(
               children: [
                 Expanded(
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: Colors.white.withValues(alpha: 0.90),
                       borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        width: 1,
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const ShimmerBox(width: 42, height: 42, borderRadius: 10),
+                        const ShimmerBox(width: 44, height: 44, borderRadius: 12),
                         const SizedBox(width: 10),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: const [
-                            ShimmerBox(width: 38, height: 18, borderRadius: 5),
+                            ShimmerBox(width: 40, height: 18, borderRadius: 5),
                             SizedBox(height: 6),
-                            ShimmerBox(width: 65, height: 10, borderRadius: 4),
+                            ShimmerBox(width: 60, height: 10, borderRadius: 4),
                           ],
                         ),
                       ],
@@ -189,19 +196,23 @@ class DashboardShimmerSkeleton extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: Colors.white.withValues(alpha: 0.90),
                       borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        width: 1,
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const ShimmerBox(width: 42, height: 42, borderRadius: 10),
+                        const ShimmerBox(width: 44, height: 44, borderRadius: 12),
                         const SizedBox(width: 10),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: const [
-                            ShimmerBox(width: 38, height: 18, borderRadius: 5),
+                            ShimmerBox(width: 40, height: 18, borderRadius: 5),
                             SizedBox(height: 6),
-                            ShimmerBox(width: 65, height: 10, borderRadius: 4),
+                            ShimmerBox(width: 60, height: 10, borderRadius: 4),
                           ],
                         ),
                       ],
@@ -212,11 +223,11 @@ class DashboardShimmerSkeleton extends StatelessWidget {
             ),
             const SizedBox(height: 18),
 
-            // 4. Modules Section Title
-            const ShimmerBox(width: 140, height: 16, borderRadius: 6),
+            // 4. Section Header Skeleton
+            const ShimmerBox(width: 150, height: 16, borderRadius: 6),
             const SizedBox(height: 12),
 
-            // 5. Modules Grid Skeleton (2x2)
+            // 5. Grid Modules Skeleton
             GridView.count(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -229,8 +240,12 @@ class DashboardShimmerSkeleton extends StatelessWidget {
                 (index) => Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: Colors.white.withValues(alpha: 0.90),
                     borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      width: 1,
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,14 +253,14 @@ class DashboardShimmerSkeleton extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          ShimmerBox(width: 38, height: 38, borderRadius: 10),
+                          ShimmerBox(width: 40, height: 40, borderRadius: 12),
                           ShimmerBox(width: 22, height: 22, borderRadius: 11),
                         ],
                       ),
                       Spacer(),
-                      ShimmerBox(width: 100, height: 13, borderRadius: 5),
-                      SizedBox(height: 5),
-                      ShimmerBox(width: 70, height: 10, borderRadius: 4),
+                      ShimmerBox(width: 105, height: 14, borderRadius: 5),
+                      SizedBox(height: 6),
+                      ShimmerBox(width: 75, height: 10, borderRadius: 4),
                     ],
                   ),
                 ),
@@ -253,6 +268,62 @@ class DashboardShimmerSkeleton extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class CardListShimmerSkeleton extends StatelessWidget {
+  final int itemCount;
+
+  const CardListShimmerSkeleton({
+    super.key,
+    this.itemCount = 5,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomShimmer(
+      child: ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(12),
+        itemCount: itemCount,
+        itemBuilder: (context, index) {
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.90),
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                const ShimmerBox(width: 46, height: 46, borderRadius: 12),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      ShimmerBox(width: 140, height: 14, borderRadius: 5),
+                      SizedBox(height: 6),
+                      ShimmerBox(width: 90, height: 11, borderRadius: 4),
+                      SizedBox(height: 6),
+                      ShimmerBox(width: 110, height: 10, borderRadius: 4),
+                    ],
+                  ),
+                ),
+                const ShimmerBox(width: 50, height: 22, borderRadius: 6),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

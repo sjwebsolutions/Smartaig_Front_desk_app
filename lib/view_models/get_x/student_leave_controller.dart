@@ -35,7 +35,7 @@ class StudentLeaveController extends GetxController {
 
     try {
       final response = await _service.fetchStudentLeaves(
-        status: selectedStatusFilter.value,
+        status: 'all',
         date: selectedDate.value,
         studentClassId: selectedClassId.value,
         studentSectionId: selectedSectionId.value,
@@ -60,7 +60,6 @@ class StudentLeaveController extends GetxController {
   void changeStatusFilter(String status) {
     if (selectedStatusFilter.value != status) {
       selectedStatusFilter.value = status;
-      fetchStudentLeaves();
     }
   }
 
