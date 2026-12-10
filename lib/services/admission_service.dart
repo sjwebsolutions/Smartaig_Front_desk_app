@@ -192,4 +192,66 @@ class AdmissionService {
       throw Exception(msg);
     }
   }
+
+  Future<AdmissionRegistrationsResponseModel> fetchAdmissionRegistrations({
+    int page = 1,
+  }) async {
+    final headers = await TokenManager.getAuthHeaders();
+    final url = Uri.parse('https://smartaig.com/api/v1/front-desk/admission-registrations?page=$page');
+
+    final response = await http.get(
+      url,
+      headers: headers,
+    );
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> jsonResponse = jsonDecode(response.body);
+      return AdmissionRegistrationsResponseModel.fromJson(jsonResponse);
+    } else if (response.statusCode == 401) {
+      await TokenManager.handleUnauthorized();
+      throw Exception('Session expired (401). Please log in again.');
+    } else {
+      throw Exception('Failed to load admission registrations (${response.statusCode}): ${response.body}');
+    }
+  }
+
+  Future<AdmissionRegistrationDetailResponseModel> fetchAdmissionRegistrationDetail(int id) async {
+    final headers = await TokenManager.getAuthHeaders();
+    final url = Uri.parse('https://smartaig.com/api/v1/front-desk/admission-registrations/$id');
+
+    final response = await http.get(
+      url,
+      headers: headers,
+    );
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> jsonResponse = jsonDecode(response.body);
+      return AdmissionRegistrationDetailResponseModel.fromJson(jsonResponse);
+    } else if (response.statusCode == 401) {
+      await TokenManager.handleUnauthorized();
+      throw Exception('Session expired (401). Please log in again.');
+    } else {
+      throw Exception('Failed to load admission registration detail (${response.statusCode}): ${response.body}');
+    }
+  }
+
+  Future<EntranceTestVerificationQueueResponseModel> fetchEntranceTestVerificationQueue() async {
+    final headers = await TokenManager.getAuthHeaders();
+    final url = Uri.parse('https://smartaig.com/api/v1/front-desk/entrance-test/verification/queue');
+
+    final response = await http.get(
+      url,
+      headers: headers,
+    );
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> jsonResponse = jsonDecode(response.body);
+      return EntranceTestVerificationQueueResponseModel.fromJson(jsonResponse);
+    } else if (response.statusCode == 401) {
+      await TokenManager.handleUnauthorized();
+      throw Exception('Session expired (401). Please log in again.');
+    } else {
+      throw Exception('Failed to load entrance test verification queue (${response.statusCode}): ${response.body}');
+    }
+  }
 }

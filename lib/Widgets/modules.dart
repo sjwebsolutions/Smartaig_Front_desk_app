@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../utils/app_snackbar.dart';
 import '../view/screens/admission_screen.dart';
+import '../view/screens/admission_status_screen.dart';
 import '../view/screens/call_back_screen.dart';
 import '../view/screens/event_entry_screen.dart';
 import '../view/screens/events_screen.dart';
@@ -35,8 +37,53 @@ class DashboardModulesWidget extends StatelessWidget {
       final gatePassCount = dashData?.todayStats?.gatePassesCount ?? 0;
       final visitorCount = dashData?.todayStats?.visitorsCount ?? 0;
 
-      // Section 1: VISITOR & GATE PASS SERVICES
-      final visitorModules = [
+      // Section 1: COMMUNICATION
+      final communicationModules = [
+        DashboardModuleItem(
+          title: 'Call Back Request',
+          icon: Icons.phone_callback_rounded,
+          cardBg: const Color(0xFFFEF2F2),
+          cardBorder: const Color(0xFFFECACA),
+          iconBg: const Color(0xFFFEE2E2),
+          iconColor: const Color(0xFFDC2626),
+          screen: const CallBackScreen(),
+          badgeCount: callbackPending > 0 ? callbackPending : unread.callbackCount.value,
+          onClear: () => unread.clearCallback(),
+        ),
+        DashboardModuleItem(
+          title: 'Quick Chat',
+          icon: Icons.forum_rounded,
+          cardBg: const Color(0xFFEEF2FF),
+          cardBorder: const Color(0xFFC7D2FE),
+          iconBg: const Color(0xFFE0E7FF),
+          iconColor: const Color(0xFF4F46E5),
+          badgeCount: 0,
+          onClear: () {
+            AppSnackbar.showInfo(
+              title: 'Quick Chat',
+              message: 'Instant messaging feature coming soon!',
+            );
+          },
+        ),
+        DashboardModuleItem(
+          title: 'Appointments',
+          icon: Icons.calendar_month_rounded,
+          cardBg: const Color(0xFFF0FDF4),
+          cardBorder: const Color(0xFFBBF7D0),
+          iconBg: const Color(0xFFDCFCE7),
+          iconColor: const Color(0xFF16A34A),
+          badgeCount: 0,
+          onClear: () {
+            AppSnackbar.showInfo(
+              title: 'Appointments',
+              message: 'Appointments booking feature coming soon!',
+            );
+          },
+        ),
+      ];
+
+      // Section 2: VISITOR & GATE PASS
+      final visitorGatePassModules = [
         DashboardModuleItem(
           title: 'Get Pass',
           icon: Icons.badge_outlined,
@@ -60,65 +107,6 @@ class DashboardModulesWidget extends StatelessWidget {
           onClear: () => unread.clearVisitor(),
         ),
         DashboardModuleItem(
-          title: 'Call Back',
-          icon: Icons.phone_callback_rounded,
-          cardBg: const Color(0xFFFEF2F2),
-          cardBorder: const Color(0xFFFECACA),
-          iconBg: const Color(0xFFFEE2E2),
-          iconColor: const Color(0xFFDC2626),
-          screen: const CallBackScreen(),
-          badgeCount: callbackPending > 0 ? callbackPending : unread.callbackCount.value,
-          onClear: () => unread.clearCallback(),
-        ),
-      ];
-
-      // Section 2: ACADEMIC & LEAVE MANAGEMENT
-      final academicModules = [
-        DashboardModuleItem(
-          title: 'Admission',
-          icon: Icons.school_rounded,
-          cardBg: const Color(0xFFF5F3FF),
-          cardBorder: const Color(0xFFDDD6FE),
-          iconBg: const Color(0xFFEDE9FE),
-          iconColor: const Color(0xFF6D28D9),
-          screen: const AdmissionScreen(),
-          badgeCount: unread.admissionCount.value,
-          onClear: () => unread.clearAdmission(),
-        ),
-        DashboardModuleItem(
-          title: 'Student Leave',
-          icon: Icons.event_note_rounded,
-          cardBg: const Color(0xFFFFF1F2),
-          cardBorder: const Color(0xFFFECDD3),
-          iconBg: const Color(0xFFFFE4E6),
-          iconColor: const Color(0xFFE11D48),
-          screen: const StudentLeaveScreen(),
-          badgeCount: studentLeavePending > 0 ? studentLeavePending : unread.studentLeaveCount.value,
-          onClear: () => unread.clearStudentLeave(),
-        ),
-        DashboardModuleItem(
-          title: 'Teacher Leave',
-          icon: Icons.assignment_ind_rounded,
-          cardBg: const Color(0xFFF0F9FF),
-          cardBorder: const Color(0xFFBAE6FD),
-          iconBg: const Color(0xFFE0F2FE),
-          iconColor: const Color(0xFF0284C7),
-          screen: const TeacherLeaveScreen(),
-          badgeCount: teacherLeavePending > 0 ? teacherLeavePending : unread.teacherLeaveCount.value,
-          onClear: () => unread.clearTeacherLeave(),
-        ),
-        DashboardModuleItem(
-          title: 'Student Images',
-          icon: Icons.add_a_photo_rounded,
-          cardBg: const Color(0xFFFAF5FF),
-          cardBorder: const Color(0xFFE9D5FF),
-          iconBg: const Color(0xFFF3E8FF),
-          iconColor: const Color(0xFF9333EA),
-          screen: const StudentImageClassesScreen(),
-          badgeCount: 0,
-          onClear: () {},
-        ),
-        DashboardModuleItem(
           title: 'Event Entry',
           icon: Icons.confirmation_number_rounded,
           cardBg: const Color(0xFFFFF7ED),
@@ -132,17 +120,17 @@ class DashboardModulesWidget extends StatelessWidget {
         DashboardModuleItem(
           title: 'Verify E Pass',
           icon: Icons.qr_code_scanner_rounded,
-          cardBg: const Color(0xFFEEF2FF),
-          cardBorder: const Color(0xFFC7D2FE),
-          iconBg: const Color(0xFFE0E7FF),
-          iconColor: const Color(0xFF4F46E5),
+          cardBg: const Color(0xFFFFF7ED),
+          cardBorder: const Color(0xFFFFEDD5),
+          iconBg: const Color(0xFFFFEDD5),
+          iconColor: const Color(0xFFEA580C),
           screen: const EventsScreen(),
           badgeCount: 0,
           onClear: () {},
         ),
       ];
 
-      // Section 3: ATTENDANCE & RECORDS
+      // Section 3: ATTENDANCE MANAGEMENT
       final attendanceModules = [
         DashboardModuleItem(
           title: 'Student Count',
@@ -167,7 +155,66 @@ class DashboardModulesWidget extends StatelessWidget {
           onClear: () => unread.clearScanAttendance(),
         ),
         DashboardModuleItem(
-          title: 'Transport',
+          title: 'Student Leave',
+          icon: Icons.event_note_rounded,
+          cardBg: const Color(0xFFFFF1F2),
+          cardBorder: const Color(0xFFFECDD3),
+          iconBg: const Color(0xFFFFE4E6),
+          iconColor: const Color(0xFFE11D48),
+          screen: const StudentLeaveScreen(),
+          badgeCount: studentLeavePending > 0 ? studentLeavePending : unread.studentLeaveCount.value,
+          onClear: () => unread.clearStudentLeave(),
+        ),
+        DashboardModuleItem(
+          title: 'Teacher Leave',
+          icon: Icons.assignment_ind_rounded,
+          cardBg: const Color(0xFFF0F9FF),
+          cardBorder: const Color(0xFFBAE6FD),
+          iconBg: const Color(0xFFE0F2FE),
+          iconColor: const Color(0xFF0284C7),
+          screen: const TeacherLeaveScreen(),
+          badgeCount: teacherLeavePending > 0 ? teacherLeavePending : unread.teacherLeaveCount.value,
+          onClear: () => unread.clearTeacherLeave(),
+        ),
+      ];
+
+      // Section 4: RECORDS & SERVICES
+      final recordServiceModules = [
+        DashboardModuleItem(
+          title: 'Add Inquiry',
+          icon: Icons.school_rounded,
+          cardBg: const Color(0xFFF5F3FF),
+          cardBorder: const Color(0xFFDDD6FE),
+          iconBg: const Color(0xFFEDE9FE),
+          iconColor: const Color(0xFF6D28D9),
+          screen: const AdmissionScreen(),
+          badgeCount: unread.admissionCount.value,
+          onClear: () => unread.clearAdmission(),
+        ),
+        DashboardModuleItem(
+          title: 'Admission Status',
+          icon: Icons.assignment_turned_in_rounded,
+          cardBg: const Color(0xFFECFDF5),
+          cardBorder: const Color(0xFFA7F3D0),
+          iconBg: const Color(0xFFD1FAE5),
+          iconColor: const Color(0xFF059669),
+          screen: const AdmissionStatusScreen(),
+          badgeCount: 0,
+          onClear: () {},
+        ),
+        DashboardModuleItem(
+          title: 'Update Student Image',
+          icon: Icons.add_a_photo_rounded,
+          cardBg: const Color(0xFFFAF5FF),
+          cardBorder: const Color(0xFFE9D5FF),
+          iconBg: const Color(0xFFF3E8FF),
+          iconColor: const Color(0xFF9333EA),
+          screen: const StudentImageClassesScreen(),
+          badgeCount: 0,
+          onClear: () {},
+        ),
+        DashboardModuleItem(
+          title: 'Transportation',
           icon: Icons.directions_bus_rounded,
           cardBg: const Color(0xFFFFF7ED),
           cardBorder: const Color(0xFFFFEDD5),
@@ -184,33 +231,44 @@ class DashboardModulesWidget extends StatelessWidget {
           // Section 1
           _buildSectionCard(
             context: context,
-            title: 'VISITOR & GATE PASS SERVICES',
+            title: 'COMMUNICATION',
             headerIcon: Icons.badge_rounded,
             headerIconBg: const Color(0xFFEEF2FF),
             headerIconColor: const Color(0xFF4F46E5),
-            items: visitorModules,
+            items: communicationModules,
           ),
           const SizedBox(height: 10),
 
           // Section 2
           _buildSectionCard(
             context: context,
-            title: 'ACADEMIC & LEAVE MANAGEMENT',
-            headerIcon: Icons.school_rounded,
+            title: 'VISITOR & GATE PASS',
+            headerIcon: Icons.badge_rounded,
             headerIconBg: const Color(0xFFF3E8FF),
             headerIconColor: const Color(0xFF7C3AED),
-            items: academicModules,
+            items: visitorGatePassModules,
           ),
           const SizedBox(height: 10),
 
           // Section 3
           _buildSectionCard(
             context: context,
-            title: 'ATTENDANCE & RECORDS',
+            title: 'ATTENDANCE MANAGEMENT',
             headerIcon: Icons.fact_check_rounded,
             headerIconBg: const Color(0xFFECFDF5),
             headerIconColor: const Color(0xFF059669),
             items: attendanceModules,
+          ),
+          const SizedBox(height: 10),
+
+          // Section 4
+          _buildSectionCard(
+            context: context,
+            title: 'Admission Management',
+            headerIcon: Icons.widgets_rounded,
+            headerIconBg: const Color(0xFFFFF7ED),
+            headerIconColor: const Color(0xFFEA580C),
+            items: recordServiceModules,
           ),
         ],
       );
@@ -303,7 +361,9 @@ class DashboardModulesWidget extends StatelessWidget {
                 badgeCount: item.badgeCount,
                 onTap: () {
                   item.onClear();
-                  Get.to(() => item.screen);
+                  if (item.screen != null) {
+                    Get.to(() => item.screen!);
+                  }
                 },
               );
             },
@@ -321,7 +381,7 @@ class DashboardModuleItem {
   final Color cardBorder;
   final Color iconBg;
   final Color iconColor;
-  final Widget screen;
+  final Widget? screen;
   final int badgeCount;
   final VoidCallback onClear;
 
@@ -332,7 +392,7 @@ class DashboardModuleItem {
     required this.cardBorder,
     required this.iconBg,
     required this.iconColor,
-    required this.screen,
+    this.screen,
     required this.badgeCount,
     required this.onClear,
   });

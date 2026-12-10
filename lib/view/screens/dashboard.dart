@@ -148,7 +148,7 @@ class _FrontDeskDashboardState extends State<FrontDeskDashboard> {
                       children: [
                         Builder(
                           builder: (context) => IconButton(
-                            icon: const Icon(Icons.menu_rounded, color: Color(0xFF2C3E50), size: 26),
+                            icon: const Icon(Icons.notes_rounded, color: Color(0xFF2C3E50), size: 28),
                             tooltip: 'Open Menu',
                             onPressed: () => Scaffold.of(context).openDrawer(),
                           ),

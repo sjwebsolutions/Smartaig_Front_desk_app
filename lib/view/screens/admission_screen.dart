@@ -25,6 +25,10 @@ class _AdmissionScreenState extends State<AdmissionScreen> {
   void initState() {
     super.initState();
     UnreadCounterController.to.clearAdmission();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _controller.fetchAdmissionEnquiries();
+      _controller.fetchAdmissionClasses();
+    });
   }
 
   @override
