@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../../models/admission_model.dart';
 import '../../services/admission_service.dart';
 import '../../utils/app_error_formatter.dart';
+import '../../utils/app_snackbar.dart';
 
 class AdmissionStatusController extends GetxController {
   final AdmissionService _service = AdmissionService();
@@ -88,6 +89,128 @@ class AdmissionStatusController extends GetxController {
       entranceErrorMessage.value = AppErrorFormatter.format(e);
     } finally {
       isEntranceLoading.value = false;
+    }
+  }
+
+  // Entrance Test Filters & Verification
+  var selectedTestFilter = 'pending'.obs; // 'pending', 'verified', 'all'
+  var isVerifyingCode = false.obs;
+
+  Future<bool> verifyCandidateCode(String codeOrQr, {String via = 'code'}) async {
+    final cleanInput = codeOrQr.trim();
+    if (cleanInput.isEmpty) {
+      AppSnackbar.showError(title: 'Validation Error', message: 'Please enter a verification code.');
+      return false;
+    }
+
+    isVerifyingCode.value = true;
+    try {
+      final response = await _service.verifyEntranceTestCandidate(
+        codeOrQr: cleanInput,
+        via: via,
+      );
+
+      if (response.success == true) {
+        final msg = response.message ?? 'Candidate verified successfully.';
+        AppSnackbar.showSuccess(title: 'Verified', message: msg);
+        fetchEntranceTestVerificationQueue(isSilent: true);
+        return true;
+      } else {
+        AppSnackbar.showError(title: 'Verification Failed', message: response.message ?? 'Verification failed.');
+        return false;
+      }
+    } catch (e) {
+      AppSnackbar.showError(
+        title: AppErrorFormatter.getTitle(e, defaultTitle: 'Error'),
+        message: AppErrorFormatter.format(e),
+      );
+      return false;
+    } finally {
+      isVerifyingCode.value = false;
+    }
+  }
+
+  // Store Registration State & Metadata
+  var isStoringRegistration = false.obs;
+  var isMetaLoading = false.obs;
+  Rxn<AdmissionMetaDataModel> registrationMetaData = Rxn<AdmissionMetaDataModel>();
+
+  Future<void> fetchAdmissionRegistrationMeta() async {
+    isMetaLoading.value = true;
+    try {
+      final response = await _service.fetchAdmissionRegistrationMeta();
+      if (response.success == true && response.data != null) {
+        registrationMetaData.value = response.data;
+      }
+    } catch (_) {
+    } finally {
+      isMetaLoading.value = false;
+    }
+  }
+
+  Future<bool> storeAdmissionRegistration({
+    required String fullName,
+    required String gender,
+    required String fatherMobile,
+    required String address,
+    required String studentClassId,
+    String? studentStreamId,
+    String? sessionYear,
+    String? testMode,
+    String? dob,
+    String? category,
+    String? religion,
+    String? fatherName,
+    String? motherName,
+    String? city,
+    String? state,
+    String? pincode,
+    String? aadhaarNo,
+    String? remarks,
+    dynamic studentImageFile,
+  }) async {
+    isStoringRegistration.value = true;
+    try {
+      final response = await _service.storeAdmissionRegistration(
+        fullName: fullName,
+        gender: gender,
+        fatherMobile: fatherMobile,
+        address: address,
+        studentClassId: studentClassId,
+        studentStreamId: studentStreamId,
+        sessionYear: sessionYear,
+        testMode: testMode,
+        dob: dob,
+        category: category,
+        religion: religion,
+        fatherName: fatherName,
+        motherName: motherName,
+        city: city,
+        state: state,
+        pincode: pincode,
+        aadhaarNo: aadhaarNo,
+        remarks: remarks,
+        studentImageFile: studentImageFile,
+      );
+
+      if (response.success == true || response.data != null) {
+        fetchAdmissionRegistrations(isSilent: true);
+        return true;
+      } else {
+        AppSnackbar.showError(
+          title: 'Registration Failed',
+          message: response.message ?? 'Could not create registration.',
+        );
+        return false;
+      }
+    } catch (e) {
+      AppSnackbar.showError(
+        title: AppErrorFormatter.getTitle(e, defaultTitle: 'Error'),
+        message: AppErrorFormatter.format(e),
+      );
+      return false;
+    } finally {
+      isStoringRegistration.value = false;
     }
   }
 }

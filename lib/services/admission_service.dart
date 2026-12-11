@@ -254,4 +254,137 @@ class AdmissionService {
       throw Exception('Failed to load entrance test verification queue (${response.statusCode}): ${response.body}');
     }
   }
+
+  Future<VerifyCandidateResponseModel> verifyEntranceTestCandidate({
+    required String codeOrQr,
+    String via = 'code',
+  }) async {
+    final headers = await TokenManager.getAuthHeaders();
+    final url = Uri.parse('https://smartaig.com/api/v1/front-desk/entrance-test/verification/verify');
+
+    final bodyMap = <String, dynamic>{
+      'code_or_qr': codeOrQr,
+      'via': via,
+    };
+
+    final response = await http.post(
+      url,
+      headers: headers,
+      body: jsonEncode(bodyMap),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final Map<String, dynamic> jsonResponse = jsonDecode(response.body);
+      return VerifyCandidateResponseModel.fromJson(jsonResponse);
+    } else if (response.statusCode == 401) {
+      await TokenManager.handleUnauthorized();
+      throw Exception('Session expired (401). Please log in again.');
+    } else {
+      String msg = 'Verification failed (${response.statusCode})';
+      try {
+        final Map<String, dynamic> errJson = jsonDecode(response.body);
+        if (errJson['message'] != null) {
+          msg = errJson['message'].toString();
+        }
+      } catch (_) {}
+      throw Exception(msg);
+    }
+  }
+
+  Future<AdmissionMetaResponseModel> fetchAdmissionRegistrationMeta() async {
+    final headers = await TokenManager.getAuthHeaders();
+    final url = Uri.parse('https://smartaig.com/api/v1/front-desk/admission-registrations/meta');
+
+    final response = await http.get(
+      url,
+      headers: headers,
+    );
+
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> jsonResponse = jsonDecode(response.body);
+      return AdmissionMetaResponseModel.fromJson(jsonResponse);
+    } else if (response.statusCode == 401) {
+      await TokenManager.handleUnauthorized();
+      throw Exception('Session expired (401). Please log in again.');
+    } else {
+      throw Exception('Failed to load admission registration metadata (${response.statusCode}): ${response.body}');
+    }
+  }
+
+  Future<StoreAdmissionRegistrationResponseModel> storeAdmissionRegistration({
+    required String fullName,
+    required String gender,
+    required String fatherMobile,
+    required String address,
+    required String studentClassId,
+    String? studentStreamId,
+    String? sessionYear,
+    String? testMode,
+    String? dob,
+    String? category,
+    String? religion,
+    String? fatherName,
+    String? motherName,
+    String? city,
+    String? state,
+    String? pincode,
+    String? aadhaarNo,
+    String? remarks,
+    dynamic studentImageFile,
+  }) async {
+    final headers = await TokenManager.getAuthHeaders();
+    final uri = Uri.parse('https://smartaig.com/api/v1/front-desk/admission-registrations');
+
+    final request = http.MultipartRequest('POST', uri);
+    headers.forEach((key, value) {
+      if (key.toLowerCase() != 'content-type') {
+        request.headers[key] = value;
+      }
+    });
+
+    request.fields['full_name'] = fullName;
+    request.fields['gender'] = gender;
+    request.fields['father_mobile'] = fatherMobile;
+    request.fields['address'] = address;
+    request.fields['student_class_id'] = studentClassId;
+
+    if (studentStreamId != null && studentStreamId.isNotEmpty) request.fields['student_stream_id'] = studentStreamId;
+    if (sessionYear != null && sessionYear.isNotEmpty) request.fields['session_year'] = sessionYear;
+    if (testMode != null && testMode.isNotEmpty) request.fields['test_mode'] = testMode;
+    if (dob != null && dob.isNotEmpty) request.fields['dob'] = dob;
+    if (category != null && category.isNotEmpty) request.fields['category'] = category;
+    if (religion != null && religion.isNotEmpty) request.fields['religion'] = religion;
+    if (fatherName != null && fatherName.isNotEmpty) request.fields['father_name'] = fatherName;
+    if (motherName != null && motherName.isNotEmpty) request.fields['mother_name'] = motherName;
+    if (city != null && city.isNotEmpty) request.fields['city'] = city;
+    if (state != null && state.isNotEmpty) request.fields['state'] = state;
+    if (pincode != null && pincode.isNotEmpty) request.fields['pincode'] = pincode;
+    if (aadhaarNo != null && aadhaarNo.isNotEmpty) request.fields['aadhaar_no'] = aadhaarNo;
+    if (remarks != null && remarks.isNotEmpty) request.fields['remarks'] = remarks;
+
+    if (studentImageFile != null) {
+      final path = studentImageFile is String ? studentImageFile : studentImageFile.path;
+      request.files.add(await http.MultipartFile.fromPath('student_image', path));
+    }
+
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      final Map<String, dynamic> jsonResponse = jsonDecode(response.body);
+      return StoreAdmissionRegistrationResponseModel.fromJson(jsonResponse);
+    } else if (response.statusCode == 401) {
+      await TokenManager.handleUnauthorized();
+      throw Exception('Session expired (401). Please log in again.');
+    } else {
+      String msg = 'Failed to create Walk-In Registration (${response.statusCode})';
+      try {
+        final Map<String, dynamic> errJson = jsonDecode(response.body);
+        if (errJson['message'] != null) {
+          msg = errJson['message'].toString();
+        }
+      } catch (_) {}
+      throw Exception(msg);
+    }
+  }
 }

@@ -40,7 +40,7 @@ class AddAdmissionEnquiryScreen extends StatefulWidget {
 }
 
 class _AddAdmissionEnquiryScreenState extends State<AddAdmissionEnquiryScreen> {
-  final AdmissionController _controller = Get.find<AdmissionController>();
+  final AdmissionController _controller = Get.put(AdmissionController());
   final _formKey = GlobalKey<FormState>();
 
   // Student Image Picker
@@ -53,8 +53,11 @@ class _AddAdmissionEnquiryScreenState extends State<AddAdmissionEnquiryScreen> {
   final _fatherMobileController = TextEditingController();
   final _addressController = TextEditingController();
 
-  // Optional Fields
+  // Optional / Walk-In Registration Fields
   String? _selectedClassId;
+  String? _selectedStreamId;
+  String? _selectedSessionYear;
+  String _selectedTestMode = 'online';
   DateTime? _selectedDob;
   final _dobController = TextEditingController();
   final _aadhaarController = TextEditingController();
@@ -207,6 +210,14 @@ class _AddAdmissionEnquiryScreenState extends State<AddAdmissionEnquiryScreen> {
       return;
     }
 
+    if (_selectedClassId == null || _selectedClassId!.isEmpty) {
+      AppSnackbar.showError(
+        title: 'Validation Error',
+        message: 'Please select a Class Applied.',
+      );
+      return;
+    }
+
     final fatherMobile = _fatherMobileController.text.trim();
     if (fatherMobile.length != 10) {
       AppSnackbar.showError(
@@ -243,37 +254,32 @@ class _AddAdmissionEnquiryScreenState extends State<AddAdmissionEnquiryScreen> {
       return;
     }
 
-    final success = await _controller.addAdmissionEnquiry(
+    final success = await _controller.storeAdmissionRegistration(
       fullName: _fullNameController.text.trim(),
       gender: _selectedGender,
       fatherMobile: fatherMobile,
       address: _addressController.text.trim(),
-      studentClassId: _selectedClassId,
+      studentClassId: _selectedClassId!,
+      studentStreamId: _selectedStreamId,
+      sessionYear: _selectedSessionYear,
+      testMode: _selectedTestMode,
       dob: _dobController.text.trim(),
-      aadhaarNo: rawAadhaar,
+      category: _selectedCategory,
+      religion: _religionController.text.trim(),
       fatherName: _fatherNameController.text.trim(),
       motherName: _motherNameController.text.trim(),
-      motherMobile: motherMobile,
-      alternateContact: alternateContact,
-      locality: _localityController.text.trim(),
       city: _cityController.text.trim(),
       state: _stateController.text.trim(),
       pincode: _pincodeController.text.trim(),
-      category: _selectedCategory,
-      religion: _religionController.text.trim(),
-      caste: _casteController.text.trim(),
-      previousSchool: _previousSchoolController.text.trim(),
-      lastClassAttended: _lastClassAttendedController.text.trim(),
-      reasonForLeaving: _reasonForLeavingController.text.trim(),
-      interestLevel: _selectedInterestLevel,
+      aadhaarNo: rawAadhaar,
       remarks: _remarksController.text.trim(),
-      imageFile: _selectedImage != null ? File(_selectedImage!.path) : null,
+      studentImageFile: _selectedImage != null ? File(_selectedImage!.path) : null,
     );
 
     if (success) {
       Get.back();
       AppSnackbar.showSuccess(
-        title: 'Registered Successfully',
+        title: 'Registration Successful',
         message: 'Admission enquiry registered successfully.',
       );
     }
@@ -414,15 +420,15 @@ class _AddAdmissionEnquiryScreenState extends State<AddAdmissionEnquiryScreen> {
 
                         const SizedBox(height: 14),
 
-                        // 2. Class & DOB
+                        // 2. Class, Test & Date of Birth
                         _buildSectionCard(
-                          title: 'Class & Date of Birth',
+                          title: 'Class, Test & Date of Birth',
                           icon: Icons.school_rounded,
                           children: [
                             Obx(() {
                               final classes = _controller.classList;
                               return _buildDropdownField<String?>(
-                                label: 'Class Applied',
+                                label: 'Class Applied *',
                                 initialValue: _selectedClassId,
                                 hintText: _controller.isClassLoading.value
                                     ? 'Loading classes...'
@@ -438,16 +444,37 @@ class _AddAdmissionEnquiryScreenState extends State<AddAdmissionEnquiryScreen> {
                               );
                             }),
                             const SizedBox(height: 12),
-                            GestureDetector(
-                              onTap: () => _selectDob(context),
-                              child: AbsorbPointer(
-                                child: _buildTextField(
-                                  label: 'Date of Birth',
-                                  controller: _dobController,
-                                  hint: 'YYYY-MM-DD',
-                                  suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18, color: Color(0xFF4F46E5)),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _buildDropdownField<String>(
+                                    label: 'Test Mode',
+                                    initialValue: _selectedTestMode,
+                                    items: const [
+                                      DropdownMenuItem(value: 'online', child: Text('Online')),
+                                      DropdownMenuItem(value: 'offline', child: Text('Offline')),
+                                      DropdownMenuItem(value: 'exempt', child: Text('Exempt')),
+                                    ],
+                                    onChanged: (val) {
+                                      if (val != null) setState(() => _selectedTestMode = val);
+                                    },
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: GestureDetector(
+                                    onTap: () => _selectDob(context),
+                                    child: AbsorbPointer(
+                                      child: _buildTextField(
+                                        label: 'Date of Birth',
+                                        controller: _dobController,
+                                        hint: 'YYYY-MM-DD',
+                                        suffixIcon: const Icon(Icons.calendar_today_rounded, size: 18, color: Color(0xFF4F46E5)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),

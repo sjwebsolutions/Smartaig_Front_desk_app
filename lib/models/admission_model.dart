@@ -1069,12 +1069,14 @@ class EntranceTestVerificationQueueResponseModel {
 class EntranceTestVerificationQueueData {
   final String? verificationMethod;
   final int? pendingCount;
+  final int? verifiedCount;
   final List<EntranceTestPendingQueueItem>? pendingQueue;
-  final List<dynamic>? recentVerified;
+  final List<EntranceTestRecentVerifiedItem>? recentVerified;
 
   EntranceTestVerificationQueueData({
     this.verificationMethod,
     this.pendingCount,
+    this.verifiedCount,
     this.pendingQueue,
     this.recentVerified,
   });
@@ -1085,10 +1087,49 @@ class EntranceTestVerificationQueueData {
       pendingCount: json['pending_count'] is int
           ? json['pending_count'] as int
           : int.tryParse(json['pending_count']?.toString() ?? ''),
+      verifiedCount: json['verified_count'] is int
+          ? json['verified_count'] as int
+          : int.tryParse(json['verified_count']?.toString() ?? ''),
       pendingQueue: (json['pending_queue'] as List<dynamic>?)
           ?.map((e) => EntranceTestPendingQueueItem.fromJson(e as Map<String, dynamic>))
           .toList(),
-      recentVerified: json['recent_verified'] as List<dynamic>?,
+      recentVerified: (json['recent_verified'] as List<dynamic>?)
+          ?.map((e) => EntranceTestRecentVerifiedItem.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}
+
+class EntranceTestRecentVerifiedItem {
+  final int? verificationId;
+  final String? status;
+  final String? verifiedVia;
+  final String? verifiedAt;
+  final String? refNumber;
+  final String? fullName;
+  final String? className;
+
+  EntranceTestRecentVerifiedItem({
+    this.verificationId,
+    this.status,
+    this.verifiedVia,
+    this.verifiedAt,
+    this.refNumber,
+    this.fullName,
+    this.className,
+  });
+
+  factory EntranceTestRecentVerifiedItem.fromJson(Map<String, dynamic> json) {
+    return EntranceTestRecentVerifiedItem(
+      verificationId: json['verification_id'] is int
+          ? json['verification_id'] as int
+          : int.tryParse(json['verification_id']?.toString() ?? ''),
+      status: json['status']?.toString(),
+      verifiedVia: json['verified_via']?.toString(),
+      verifiedAt: json['verified_at']?.toString(),
+      refNumber: json['ref_number']?.toString(),
+      fullName: json['full_name']?.toString(),
+      className: json['class_name']?.toString(),
     );
   }
 }
@@ -1167,6 +1208,132 @@ class EntranceTestAssignedTeacher {
       id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? ''),
       name: json['name']?.toString(),
       uid: json['uid']?.toString(),
+    );
+  }
+}
+
+// ============================================================================
+// STORE ADMISSION REGISTRATION RESPONSE MODEL (POST admission-registrations)
+// ============================================================================
+
+class StoreAdmissionRegistrationResponseModel {
+  final bool? success;
+  final String? message;
+  final AdmissionRegistrationItem? data;
+
+  StoreAdmissionRegistrationResponseModel({
+    this.success,
+    this.message,
+    this.data,
+  });
+
+  factory StoreAdmissionRegistrationResponseModel.fromJson(Map<String, dynamic> json) {
+    final rawSuccess = json['success'];
+    bool parsedSuccess = false;
+    if (rawSuccess == true || rawSuccess == 1 || rawSuccess.toString().toLowerCase() == 'true') {
+      parsedSuccess = true;
+    }
+    return StoreAdmissionRegistrationResponseModel(
+      success: parsedSuccess,
+      message: json['message']?.toString(),
+      data: json['data'] != null && json['data'] is Map<String, dynamic>
+          ? AdmissionRegistrationItem.fromJson(json['data'] as Map<String, dynamic>)
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'success': success,
+      'message': message,
+    };
+  }
+}
+
+// ============================================================================
+// VERIFY CANDIDATE RESPONSE MODELS (POST entrance-test/verification/verify)
+// ============================================================================
+
+class VerifyCandidateResponseModel {
+  final bool? success;
+  final String? message;
+  final VerifyCandidateData? data;
+
+  VerifyCandidateResponseModel({
+    this.success,
+    this.message,
+    this.data,
+  });
+
+  factory VerifyCandidateResponseModel.fromJson(Map<String, dynamic> json) {
+    final rawSuccess = json['success'];
+    bool parsedSuccess = false;
+    if (rawSuccess == true || rawSuccess == 1 || rawSuccess.toString().toLowerCase() == 'true') {
+      parsedSuccess = true;
+    }
+    return VerifyCandidateResponseModel(
+      success: parsedSuccess,
+      message: json['message']?.toString(),
+      data: json['data'] != null && json['data'] is Map<String, dynamic>
+          ? VerifyCandidateData.fromJson(json['data'] as Map<String, dynamic>)
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'success': success,
+      'message': message,
+    };
+  }
+}
+
+class VerifyCandidateData {
+  final int? verificationId;
+  final String? verifiedVia;
+  final String? verifiedAt;
+  final VerifyCandidateRegistrationInfo? registration;
+
+  VerifyCandidateData({
+    this.verificationId,
+    this.verifiedVia,
+    this.verifiedAt,
+    this.registration,
+  });
+
+  factory VerifyCandidateData.fromJson(Map<String, dynamic> json) {
+    return VerifyCandidateData(
+      verificationId: json['verification_id'] is int
+          ? json['verification_id'] as int
+          : int.tryParse(json['verification_id']?.toString() ?? ''),
+      verifiedVia: json['verified_via']?.toString(),
+      verifiedAt: json['verified_at']?.toString(),
+      registration: json['registration'] != null && json['registration'] is Map<String, dynamic>
+          ? VerifyCandidateRegistrationInfo.fromJson(json['registration'] as Map<String, dynamic>)
+          : null,
+    );
+  }
+}
+
+class VerifyCandidateRegistrationInfo {
+  final int? id;
+  final String? refNumber;
+  final String? fullName;
+  final String? className;
+
+  VerifyCandidateRegistrationInfo({
+    this.id,
+    this.refNumber,
+    this.fullName,
+    this.className,
+  });
+
+  factory VerifyCandidateRegistrationInfo.fromJson(Map<String, dynamic> json) {
+    return VerifyCandidateRegistrationInfo(
+      id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? ''),
+      refNumber: json['ref_number']?.toString(),
+      fullName: json['full_name']?.toString(),
+      className: json['class_name']?.toString(),
     );
   }
 }

@@ -224,6 +224,72 @@ class AdmissionController extends GetxController {
     }
   }
 
+  Future<bool> storeAdmissionRegistration({
+    required String fullName,
+    required String gender,
+    required String fatherMobile,
+    required String address,
+    required String studentClassId,
+    String? studentStreamId,
+    String? sessionYear,
+    String? testMode,
+    String? dob,
+    String? category,
+    String? religion,
+    String? fatherName,
+    String? motherName,
+    String? city,
+    String? state,
+    String? pincode,
+    String? aadhaarNo,
+    String? remarks,
+    dynamic studentImageFile,
+  }) async {
+    isAddingEnquiry.value = true;
+    try {
+      final response = await _service.storeAdmissionRegistration(
+        fullName: fullName,
+        gender: gender,
+        fatherMobile: fatherMobile,
+        address: address,
+        studentClassId: studentClassId,
+        studentStreamId: studentStreamId,
+        sessionYear: sessionYear,
+        testMode: testMode,
+        dob: dob,
+        category: category,
+        religion: religion,
+        fatherName: fatherName,
+        motherName: motherName,
+        city: city,
+        state: state,
+        pincode: pincode,
+        aadhaarNo: aadhaarNo,
+        remarks: remarks,
+        studentImageFile: studentImageFile,
+      );
+
+      if (response.success == true || response.data != null) {
+        fetchAdmissionEnquiries(isSilent: true);
+        return true;
+      } else {
+        AppSnackbar.showError(
+          title: 'Registration Failed',
+          message: response.message ?? 'Could not create admission registration.',
+        );
+        return false;
+      }
+    } catch (e) {
+      AppSnackbar.showError(
+        title: AppErrorFormatter.getTitle(e, defaultTitle: 'Error'),
+        message: AppErrorFormatter.format(e),
+      );
+      return false;
+    } finally {
+      isAddingEnquiry.value = false;
+    }
+  }
+
   List<AdmissionEnquiryModel> get filteredEnquiries {
     final query = searchQuery.value.trim().toLowerCase();
     if (query.isEmpty) {

@@ -8,7 +8,14 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../view_models/get_x/scan_attendance_controller.dart';
 
 class QrAttendanceScannerScreen extends StatefulWidget {
-  const QrAttendanceScannerScreen({super.key});
+  final String title;
+  final Future<bool> Function(String code)? onScan;
+
+  const QrAttendanceScannerScreen({
+    super.key,
+    this.title = 'SCAN ATTENDANCE',
+    this.onScan,
+  });
 
   @override
   State<QrAttendanceScannerScreen> createState() => _QrAttendanceScannerScreenState();
@@ -38,6 +45,7 @@ class _QrAttendanceScannerScreenState extends State<QrAttendanceScannerScreen>
       detectionSpeed: DetectionSpeed.noDuplicates,
       facing: CameraFacing.back,
       torchEnabled: false,
+      autoStart: true,
     );
 
     _animController = AnimationController(
@@ -48,6 +56,10 @@ class _QrAttendanceScannerScreenState extends State<QrAttendanceScannerScreen>
     _laserAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scannerController.start();
+    });
   }
 
   @override
@@ -83,7 +95,11 @@ class _QrAttendanceScannerScreenState extends State<QrAttendanceScannerScreen>
     HapticFeedback.mediumImpact();
 
     try {
-      await _attendanceController.scanQrAttendance(rawValue);
+      if (widget.onScan != null) {
+        await widget.onScan!(rawValue);
+      } else {
+        await _attendanceController.scanQrAttendance(rawValue);
+      }
     } catch (e) {
       debugPrint('⚠️ [QrScannerScreen onDetect error]: $e');
     } finally {
@@ -142,7 +158,7 @@ class _QrAttendanceScannerScreenState extends State<QrAttendanceScannerScreen>
                     Expanded(
                       child: Center(
                         child: Text(
-                          'SCAN ATTENDANCE',
+                          widget.title,
                           style: GoogleFonts.poppins(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
@@ -194,21 +210,38 @@ class _QrAttendanceScannerScreenState extends State<QrAttendanceScannerScreen>
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const Icon(Icons.camera_alt_outlined, color: Colors.white60, size: 48),
-                                          const SizedBox(height: 12),
+                                          const Icon(Icons.camera_alt_outlined, color: Colors.white60, size: 44),
+                                          const SizedBox(height: 10),
                                           Text(
                                             'Camera Permission Needed',
                                             style: GoogleFonts.poppins(
                                               color: Colors.white,
-                                              fontSize: 14,
+                                              fontSize: 13.5,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
-                                          const SizedBox(height: 6),
+                                          const SizedBox(height: 4),
                                           Text(
-                                            'Please allow camera permission in settings.',
+                                            'Tap below to allow camera permission or restart scanner.',
                                             textAlign: TextAlign.center,
                                             style: GoogleFonts.poppins(color: Colors.white70, fontSize: 11),
+                                          ),
+                                          const SizedBox(height: 12),
+                                          ElevatedButton.icon(
+                                            onPressed: () {
+                                              _scannerController.start();
+                                            },
+                                            icon: const Icon(Icons.videocam_rounded, size: 16),
+                                            label: Text(
+                                              'Allow Camera / Retry',
+                                              style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.bold),
+                                            ),
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: const Color(0xFF4F46E5),
+                                              foregroundColor: Colors.white,
+                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                            ),
                                           ),
                                         ],
                                       ),
